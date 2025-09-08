@@ -1,0 +1,82 @@
+- name: Example Playbook
+  hosts: ec2_hosts
+  remote_user: ec2-user
+
+  vars:
+    nginx_port: 80
+    nginx_server_name: example.com
+    is_true: true 
+
+
+    students:
+      - Sourav
+      - John
+      - Doe
+      - Smith
+
+    teacher:
+      name: Ashik Mostofa Tonmoy
+      about: Sr. DevOps Engineer
+      company: SELESE
+
+    TA:
+      - name: Simanta Kumar Roy
+        about: DevOps Engineer
+        company: SELESE
+      
+      - name: Reza 
+        about: DevOps Engineer
+        company: SELESE
+
+  tasks:
+    - name: Print Nginx nginx_port
+      debug:
+        msg: "Nginx will Run on port {{nginx_port}} "
+    
+    - name: Print The Student List
+      debug:
+        msg: "{{students[0]}}"
+
+    - name: Print The Teacher name
+      debug:
+        msg: "{{teacher.name}}"
+    
+    - name: APT Update
+      become: true
+      apt:
+        update_cache: yes
+
+
+    - name: Install Nginx
+      become: true
+      apt:
+        name: nginx
+        state: present
+      notify: restart nginx
+
+    - name: Copy The index.html file
+      become: true
+      template:
+        src: index.html
+        dest: /var/www/html/index.html
+      notify: restart nginx
+
+    
+    - name: Copy Multiple Files to /var/www/html
+      become: true
+      copy:
+        src: "{{ item }}"
+        dest: /var/www/html/
+      loop:
+        - about.html
+        - contact.html
+
+      notify: restart nginx
+
+
+  handlers:
+    - name: restart nginx
+      become: true
+      service:
+        name: nginx
+        state: restarted
